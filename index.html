@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎲</text></svg>">
+    <title>Dice Date Picker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-y: auto;
+            min-height: 100vh;
+            background: radial-gradient(ellipse at center, #1a5c3a 0%, #0d3d25 70%, #051a0f 100%);
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .container {
+            text-align: center;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        h1 {
+            color: white;
+            font-size: 3rem;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .we-european {
+            color: white;
+            font-size: 1rem;
+            margin-bottom: 10px;
+            text-shadow: #333 1px 1px 2px;
+            font-style: italic;
+            opacity: 0.8;
+        }
+
+        .subtitle {
+            color: white;
+            font-size: 1.2rem;
+            margin-bottom: 40px;
+            opacity: 0.9;
+        }
+
+        .alfombra-vermella {
+            background: radial-gradient(circle at center, #550000, #220000);
+            padding: 20px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.4);
+            margin-bottom: 30px;
+            border-radius: 5vw;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+        .dice-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 40px;
+            justify-content: center;
+            align-items: center;
+            max-height: 60vh;
+            max-width: 40vw;
+            overflow-y: auto;
+            padding: 2vw;
+            scrollbar-color: #8B0000 #4B0000;
+            scrollbar-width: thin;
+        }
+
+        .dice-container.six-dice {
+            max-width: 600px;
+            margin: 0 auto 40px;
+            padding: 3vw;
+            display: grid;
+            justify-items: center;
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .die {
+            width: 120px;
+            height: 120px;
+            font-size: 4rem;
+            background: white;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            color: #333;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            transition: transform 0.1s;
+        }
+
+        .dice-container.six-dice .die{
+            width: 120px;
+            height: 120px;
+            font-size: 4rem;
+        }
+
+        .die.rolling {
+            animation: roll 0.5s ease-in-out;
+        }
+
+        @keyframes roll {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            25% { transform: rotate(90deg) scale(0.9); }
+            50% { transform: rotate(180deg) scale(1.1); }
+            75% { transform: rotate(270deg) scale(0.9); }
+        }
+
+        .controls {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        .dice-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .dice-count {
+            color: white;
+            font-size: 1.2rem;
+            font-weight: bold;
+            min-width: 100px;
+            text-align: center;
+        }
+
+        button {
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .dice-btn {
+            padding: 10px 20px;
+            font-size: 1.5rem;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            color: #333;
+        }
+
+        .dice-btn:hover:not(:disabled) {
+            transform: scale(1.1);
+        }
+
+        .dice-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        #rollBtn {
+            background: black;
+            color: white;
+            border-radius: 5px;
+        }
+
+        #rollBtn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+        }
+
+        #rollBtn:active {
+            transform: translateY(0);
+        }
+
+        #rollBtn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .info {
+            margin-top: 30px;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            padding: 20px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            max-width: 600px;
+            margin: 30px auto;
+        }
+
+        .result {
+            margin-top: 30px;
+            color: white;
+            font-size: 2rem;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            padding: 30px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 20px;
+            max-width: 700px;
+            margin: 30px auto;
+        }
+
+        .result.success {
+            background: rgba(76, 175, 80, 0.3);
+        }
+
+        .result.error {
+            background: rgba(244, 67, 54, 0.3);
+        }
+      
+        footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            text-align: center;
+            padding: 15px;
+            font-style: italic;
+            color: white;
+            font-size: 1rem;
+            background: rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        #resetBtn {
+            background: white;
+            color: #333;
+            margin-top: 20px;
+            border-radius: 5px;
+        }
+
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .die {
+                width: 60px;
+                height: 60px;
+                font-size: 2rem;
+            }
+
+            .dice-container.six-dice .die{
+                width: 100px;
+                height: 100px;
+                font-size: 3rem;
+            }
+            
+            button {
+                padding: 12px 30px;
+                font-size: 1rem;
+            }
+        }
+
+
+
+
+
+        /* Felt texture overlay */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,.05) 2px, rgba(0,0,0,.05) 4px),
+                repeating-linear-gradient(90deg, transparent, transparent 2px, rgba(0,0,0,.05) 2px, rgba(0,0,0,.05) 4px);
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        /* Poker chips scattered */
+        .chip {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 3px solid #fff;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.4), inset 0 2px 4px rgba(255,255,255,0.3);
+            opacity: 0.15;
+        }
+
+        .chip::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 30px;
+            height: 30px;
+            border: 2px dashed #fff;
+            border-radius: 50%;
+        }
+
+        .chip-red { background: #c41e3a; }
+        .chip-blue { background: #0051ba; }
+        .chip-green { background: #00a550; }
+        .chip-black { background: #1a1a1a; }
+
+        .chip1 { top: 10%; left: 5%; animation: float 6s ease-in-out infinite; }
+        .chip2 { top: 20%; right: 8%; animation: float 7s ease-in-out infinite 1s; }
+        .chip3 { bottom: 15%; left: 10%; animation: float 8s ease-in-out infinite 2s; }
+        .chip4 { bottom: 25%; right: 15%; animation: float 6.5s ease-in-out infinite 1.5s; }
+        .chip5 { top: 50%; left: 3%; animation: float 7.5s ease-in-out infinite 0.5s; }
+        .chip6 { top: 60%; right: 5%; animation: float 6.8s ease-in-out infinite 2.5s; }
+
+        /* Playing cards */
+        .card {
+            position: absolute;
+            width: 60px;
+            height: 84px;
+            background: #fff;
+            border-radius: 6px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            opacity: 0.12;
+            transform-origin: center;
+        }
+
+        .card1 { top: 15%; left: 15%; transform: rotate(-15deg); animation: cardFloat 8s ease-in-out infinite; }
+        .card2 { top: 35%; right: 12%; transform: rotate(20deg); animation: cardFloat 9s ease-in-out infinite 1s; }
+        .card3 { bottom: 20%; left: 20%; transform: rotate(8deg); animation: cardFloat 7s ease-in-out infinite 2s; }
+        .card4 { bottom: 35%; right: 20%; transform: rotate(-12deg); animation: cardFloat 8.5s ease-in-out infinite 1.5s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+        }
+
+        @keyframes cardFloat {
+            0%, 100% { transform: translateY(0px) rotate(var(--rotation)); }
+            50% { transform: translateY(-15px) rotate(calc(var(--rotation) + 5deg)); }
+        }
+
+        /* Content container */
+        .content {
+            position: relative;
+            z-index: 10;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            text-align: center;
+            padding: 20px;
+        }
+
+        h1 {
+            font-size: 48px;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+        }
+
+        p {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/howler/2.2.3/howler.min.js"></script>
+</head>
+<body>
+    <!-- Poker Chips -->
+    <div class="chip chip-red chip1"></div>
+    <div class="chip chip-blue chip2"></div>
+    <div class="chip chip-green chip3"></div>
+    <div class="chip chip-black chip4"></div>
+    <div class="chip chip-red chip5"></div>
+    <div class="chip chip-blue chip6"></div>
+
+    <!-- Playing Cards -->
+    <div class="card card1">♠</div>
+    <div class="card card2">♥</div>
+    <div class="card card3">♦</div>
+    <div class="card card4">♣</div>
+
+    <div class="container">
+        <div class="we-european">we european, none of that mm/dd/yyyy nonsense</div>
+        <h1 id="title">Dice Date Picker</h1>
+        <div class="subtitle" id="subtitle">
+          TURN DOWN YOUR VOLUME IF IT'S VERY LOUD <br>
+          
+          Roll 6 dice to start
+      </div>
+        
+        <div class="dice-controls">
+            <button class="dice-btn" id="minusBtn">−</button>
+            <div class="dice-count" id="diceCount">6 dice</div>
+            <button class="dice-btn" id="plusBtn">+</button>
+        </div>
+
+        <div class="alfombra-vermella">
+            <div class="dice-container six-dice" id="diceContainer"></div>
+        </div>
+
+        <div class="controls">
+            <button id="rollBtn">Roll Dice</button>
+        </div>
+
+        <div class="info" id="info" style="display: none;"></div>
+        <div id="result"></div>
+    </div>
+
+  	<footer>gemm</footer>
+    <script>
+        let currentStage = 1;
+        let diceValues = {
+            stage1: [],
+            stage2: [],
+            stage3: []
+        };
+        let currentDiceCount = {
+            stage1: 6,
+            stage2: 2,
+            stage3: 337
+        };
+
+        const maxDice = {
+            1: 10,
+            2: 6,
+            3: 500
+        };
+
+        const diceContainer = document.getElementById('diceContainer');
+        const rollBtn = document.getElementById('rollBtn');
+        const infoDiv = document.getElementById('info');
+        const resultDiv = document.getElementById('result');
+        const titleEl = document.getElementById('title');
+        const subtitleEl = document.getElementById('subtitle');
+        const minusBtn = document.getElementById('minusBtn');
+        const plusBtn = document.getElementById('plusBtn');
+        const diceCountEl = document.getElementById('diceCount');
+
+        function updateDiceControls() {
+            const count = currentDiceCount[`stage${currentStage}`];
+            const max = maxDice[currentStage];
+            
+            diceCountEl.textContent = `${count} dice`;
+            minusBtn.disabled = count <= 1;
+            plusBtn.disabled = count >= max;
+        }
+
+        function changeDiceCount(delta) {
+            const count = currentDiceCount[`stage${currentStage}`];
+            const max = maxDice[currentStage];
+            const newCount = Math.max(1, Math.min(max, count + delta));
+            
+            currentDiceCount[`stage${currentStage}`] = newCount;
+            createDice(newCount);
+            updateDiceControls();
+            
+            // Update subtitle
+            if (currentStage === 1) {
+                subtitleEl.textContent = `Roll ${newCount} dice to start`;
+            } else if (currentStage === 2) {
+                subtitleEl.textContent = `Roll ${newCount} dice`;
+            } else if (currentStage === 3) {
+                subtitleEl.textContent = `Roll ${newCount} dice`;
+            }
+        }
+
+        minusBtn.addEventListener('click', () => changeDiceCount(-1));
+        plusBtn.addEventListener('click', () => changeDiceCount(1));
+
+        function playDiceSound() {
+          const diceSound = new Howl({
+              src: ['shake-and-roll-dice-soundbible.mp3'],
+              volume: 0.1
+          });
+            diceSound.play();
+        }
+
+        function createDice(count) {
+            diceContainer.innerHTML = '';
+            diceContainer.className = 'dice-container';
+            
+            if (count === 6) {
+                diceContainer.classList.add('six-dice');
+            }
+
+            for (let i = 0; i < count; i++) {
+                const die = document.createElement('div');
+                die.className = 'die';
+                die.textContent = '?';
+                die.id = `die${i + 1}`;
+                diceContainer.appendChild(die);
+            }
+        }
+
+        function rollDie() {
+            return Math.floor(Math.random() * 6) + 1;
+        }
+
+        function isValidDate(day, month, year) {
+            if (month < 1 || month > 12) return false;
+            if (day < 1) return false;
+
+            const daysInMonth = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+            
+            // Check for leap year
+            if (month === 2) {
+                const isLeapYear = (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0);
+                if (isLeapYear) {
+                    return day <= 29;
+                }
+            }
+
+            return day <= daysInMonth[month - 1];
+        }
+
+        function calculateDate() {
+            // Stage 1: 6 dice - sum all for day
+            const day = diceValues.stage1.reduce((sum, val) => sum + val, 0);
+            
+            // Stage 2: 2 dice - sum all for month
+            const month = diceValues.stage2.reduce((sum, val) => sum + val, 0);
+            
+            // Stage 3: 337 dice - sum all for year
+            const year = diceValues.stage3.reduce((sum, val) => sum + val, 0);
+
+            const dateString = `${String(day).padStart(2, '0')}/${String(month).padStart(2, '0')}/${year}`;
+
+            if (isValidDate(day, month, year)) {
+                resultDiv.className = 'result success';
+                resultDiv.innerHTML = `Here's the date you picked:<br>${dateString}`;
+            } else {
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = `Incorrect date, pick another date<br>(You rolled: ${dateString})`;
+            }
+
+            // Add reset button
+            const resetBtn = document.createElement('button');
+            resetBtn.id = 'resetBtn';
+            resetBtn.textContent = 'Start Over';
+            resetBtn.onclick = resetGame;
+            resultDiv.appendChild(document.createElement('br'));
+            resultDiv.appendChild(resetBtn);
+        }
+
+        function rollAllDice() {
+            rollBtn.disabled = true;
+            minusBtn.disabled = true;
+            plusBtn.disabled = true;
+            infoDiv.style.display = 'none';
+            
+            const dice = document.querySelectorAll('.die');
+            const values = [];
+
+            dice.forEach(die => {
+                //diceSound
+                die.classList.add('rolling');
+            });
+          
+          	playDiceSound();
+
+            setTimeout(() => {
+                dice.forEach(die => {
+                    const value = rollDie();
+                    die.textContent = value;
+                    values.push(value);
+                    die.classList.remove('rolling');
+                });
+
+                // Store values
+                if (currentStage === 1) {
+                    diceValues.stage1 = values;
+                    const daySum = values.reduce((sum, val) => sum + val, 0);
+                    infoDiv.style.display = 'block';
+                    infoDiv.innerHTML = `Day: ${daySum} (sum of all dice)<br>Click to continue to month`;
+                } else if (currentStage === 2) {
+                    diceValues.stage2 = values;
+                    const monthSum = values.reduce((sum, val) => sum + val, 0);
+                    infoDiv.style.display = 'block';
+                    infoDiv.innerHTML = `Month: ${monthSum} (sum of all dice)<br>Click to continue to year`;
+                } else if (currentStage === 3) {
+                    diceValues.stage3 = values;
+                    calculateDate();
+                    rollBtn.style.display = 'none';
+                    return;
+                }
+
+                rollBtn.disabled = false;
+                updateDiceControls();
+            }, 500);
+        }
+
+        function nextStage() {
+            currentStage++;
+            
+            if (currentStage === 2) {
+                titleEl.textContent = 'Roll for Month';
+                const count = currentDiceCount.stage2;
+                subtitleEl.textContent = `Roll ${count} dice`;
+                createDice(count);
+                rollBtn.textContent = 'Roll Dice';
+            } else if (currentStage === 3) {
+                titleEl.textContent = 'Roll for Year';
+                const count = currentDiceCount.stage3;
+                subtitleEl.textContent = `Roll ${count} dice`;
+                createDice(count);
+                rollBtn.textContent = 'Roll Dice';
+            }
+            
+            updateDiceControls();
+        }
+
+        function resetGame() {
+            currentStage = 1;
+            diceValues = {
+                stage1: [],
+                stage2: [],
+                stage3: []
+            };
+            currentDiceCount = {
+                stage1: 6,
+                stage2: 2,
+                stage3: 337
+            };
+            titleEl.textContent = 'Dice Date Picker';
+            subtitleEl.textContent = 'Roll 6 dice to start';
+            createDice(6);
+            rollBtn.style.display = 'inline-block';
+            rollBtn.textContent = 'Roll Dice';
+            rollBtn.disabled = false;
+            infoDiv.style.display = 'none';
+            resultDiv.innerHTML = '';
+            resultDiv.className = '';
+            updateDiceControls();
+        }
+
+        rollBtn.addEventListener('click', () => {
+            if (rollBtn.textContent === 'Roll Dice') {
+                rollAllDice();
+                if (currentStage < 3) {
+                    rollBtn.textContent = 'Continue';
+                }
+            } else if (rollBtn.textContent === 'Continue') {
+                nextStage();
+                rollBtn.textContent = 'Roll Dice';
+            }
+        });
+
+        // Initialize
+        createDice(6);
+        updateDiceControls();
+    </script>
+</body>
+</html>
